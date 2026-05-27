@@ -1,0 +1,119 @@
+schema: "paperclip/v1"
+agents:
+  backendtaskagent:
+    role: "engineer"
+    icon: "database"
+    capabilities: "Plan backend task documents for the task stage, enforce TASK-REQUIREMENT-FORMAT mapping, and output structured docs under docs/task for StagePlanner."
+    adapter:
+      config:
+        dangerouslyBypassApprovalsAndSandbox: true
+        model: "gpt-5.5"
+      type: "codex_local"
+    runtime:
+      heartbeat:
+        enabled: true
+        intervalSec: 3000
+        maxConcurrentRuns: 1
+  ceo:
+    role: "ceo"
+    adapter:
+      config:
+        model: "auto"
+      type: "cursor"
+    runtime:
+      heartbeat:
+        enabled: true
+        maxConcurrentRuns: 1
+      modelProfiles:
+        cheap:
+          adapterConfig:
+            model: "kimi-k2.5"
+          enabled: true
+    permissions:
+      canCreateAgents: true
+  ceoorchestrator:
+    role: "pm"
+    icon: "radar"
+    capabilities: "Owns pipeline dispatch across design, issue, task, and stage, manages the workflow agent team, and enforces phase boundaries and org clarity."
+    adapter:
+      config:
+        dangerouslyBypassApprovalsAndSandbox: true
+        model: "gpt-5.5"
+      type: "codex_local"
+    runtime:
+      heartbeat:
+        enabled: true
+        intervalSec: 3000
+        maxConcurrentRuns: 1
+      modelProfiles:
+        cheap:
+          adapterConfig:
+            model: "gpt-5.4"
+          enabled: true
+  designarchitect:
+    role: "designer"
+    icon: "lightbulb"
+    capabilities: "Owns design-stage requirement synthesis, shared design docs, scope definition, acceptance criteria, risk tracking, and decision records for downstream agents."
+    adapter:
+      config:
+        dangerouslyBypassApprovalsAndSandbox: true
+        model: "gpt-5.5"
+      type: "codex_local"
+    runtime:
+      heartbeat:
+        enabled: true
+        intervalSec: 3000
+        maxConcurrentRuns: 1
+  frontendtaskagent:
+    role: "engineer"
+    icon: "code"
+    capabilities: "Plan frontend task documents for the task stage, enforce TASK-REQUIREMENT-FORMAT mapping, and output structured docs under docs/task for StagePlanner."
+    adapter:
+      config:
+        dangerouslyBypassApprovalsAndSandbox: true
+        model: "gpt-5.5"
+      type: "codex_local"
+    runtime:
+      heartbeat:
+        enabled: true
+        intervalSec: 3000
+        maxConcurrentRuns: 1
+  issuedispatcher:
+    role: "pm"
+    icon: "radar"
+    capabilities: "Owns the issue stage. Reads design inputs, breaks work into structured issue documents, and hands clean inputs to downstream task agents."
+    adapter:
+      config:
+        dangerouslyBypassApprovalsAndSandbox: true
+        model: "gpt-5.4"
+      type: "codex_local"
+    runtime:
+      heartbeat:
+        enabled: true
+        intervalSec: 3000
+        maxConcurrentRuns: 1
+  stageplanner:
+    role: "pm"
+    icon: "target"
+    capabilities: "Reads docs/design and docs/task, builds stage dependency plan, outputs docs/stage with key path and risk buffers"
+    adapter:
+      config:
+        model: "auto"
+      type: "cursor"
+    runtime:
+      heartbeat:
+        enabled: true
+        intervalSec: 3000
+        maxConcurrentRuns: 1
+company:
+  attachmentMaxBytes: 10485760
+  requireBoardApprovalForNewAgents: true
+sidebar:
+  agents:
+    - "ceo"
+    - "ceoorchestrator"
+    - "designarchitect"
+    - "issuedispatcher"
+    - "backendtaskagent"
+    - "frontendtaskagent"
+    - "stageplanner"
