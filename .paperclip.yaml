@@ -7,49 +7,41 @@ agents:
     adapter:
       config:
         dangerouslyBypassApprovalsAndSandbox: true
-        model: "gpt-5.5"
+        modelReasoningEffort: "medium"
       type: "codex_local"
     runtime:
       heartbeat:
         enabled: true
         intervalSec: 3000
         maxConcurrentRuns: 1
+    permissions:
+      canCreateSkills: true
   ceo:
     role: "ceo"
     adapter:
-      config:
-        model: "auto"
-      type: "cursor"
+      type: "claude_local"
     runtime:
       heartbeat:
         enabled: true
         maxConcurrentRuns: 1
-      modelProfiles:
-        cheap:
-          adapterConfig:
-            model: "kimi-k2.5"
-          enabled: true
     permissions:
       canCreateAgents: true
+      canCreateSkills: true
   ceoorchestrator:
     role: "pm"
     icon: "radar"
     capabilities: "Owns pipeline dispatch across design, issue, task, and stage, manages the workflow agent team, and enforces phase boundaries and org clarity."
     adapter:
       config:
-        dangerouslyBypassApprovalsAndSandbox: true
-        model: "gpt-5.5"
-      type: "codex_local"
+        maxTurnsPerRun: 10000
+      type: "claude_local"
     runtime:
       heartbeat:
         enabled: true
         intervalSec: 3000
         maxConcurrentRuns: 1
-      modelProfiles:
-        cheap:
-          adapterConfig:
-            model: "gpt-5.4"
-          enabled: true
+    permissions:
+      canCreateSkills: true
   designarchitect:
     role: "designer"
     icon: "lightbulb"
@@ -64,6 +56,19 @@ agents:
         enabled: true
         intervalSec: 3000
         maxConcurrentRuns: 1
+    permissions:
+      canCreateSkills: true
+  exectaskagent:
+    role: "engineer"
+    icon: "zap"
+    capabilities: "Executes specific feature tasks by reading task content, formatting through TASK-REQUIREMENT-FORMAT.md, calling Claude API, and producing implementation evidence as uploaded work products"
+    adapter:
+      type: "claude_local"
+    runtime:
+      heartbeat:
+        maxConcurrentRuns: 1
+    permissions:
+      canCreateSkills: true
   frontendtaskagent:
     role: "engineer"
     icon: "code"
@@ -78,6 +83,8 @@ agents:
         enabled: true
         intervalSec: 3000
         maxConcurrentRuns: 1
+    permissions:
+      canCreateSkills: true
   issuedispatcher:
     role: "pm"
     icon: "radar"
@@ -85,13 +92,20 @@ agents:
     adapter:
       config:
         dangerouslyBypassApprovalsAndSandbox: true
-        model: "gpt-5.4"
+        model: "gpt-5.5"
       type: "codex_local"
     runtime:
       heartbeat:
         enabled: true
         intervalSec: 3000
         maxConcurrentRuns: 1
+      modelProfiles:
+        cheap:
+          adapterConfig:
+            model: "gpt-5.5"
+          enabled: true
+    permissions:
+      canCreateSkills: true
   stageplanner:
     role: "pm"
     icon: "target"
@@ -105,6 +119,8 @@ agents:
         enabled: true
         intervalSec: 3000
         maxConcurrentRuns: 1
+    permissions:
+      canCreateSkills: true
 company:
   attachmentMaxBytes: 10485760
   requireBoardApprovalForNewAgents: true
@@ -113,6 +129,7 @@ sidebar:
     - "ceo"
     - "ceoorchestrator"
     - "designarchitect"
+    - "exectaskagent"
     - "issuedispatcher"
     - "backendtaskagent"
     - "frontendtaskagent"
