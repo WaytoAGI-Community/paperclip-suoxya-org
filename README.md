@@ -43,4 +43,4 @@ pnpm paperclipai company import this-github-url-or-folder
 See [Paperclip](https://paperclip.ing) for more information.
 
 ---
-Exported from [Paperclip](https://paperclip.ing) on 2026-06-29
+Exported from [Paperclip](https://paperclip.ing) on 2026-06-30

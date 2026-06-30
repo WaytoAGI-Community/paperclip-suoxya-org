@@ -36,3 +36,14 @@
 - 保持评论语义一致：状态、变化、阻塞、下一步四要素必须齐全。
 - 通过持续增量更新保持知识与文档的时间一致性。
 - 保持“控制平面 vs 执行平面”职责分离，避免角色漂移。
+
+## Execute 阶段治理原则
+
+1. 合法性先于执行性。
+2. 没有明确 task 内容，不允许进入 execute。
+3. 没有 `TASK-REQUIREMENT-FORMAT.md`，不允许进入 execute。
+4. CEOOrchestrator 只做准入裁决，不做具体实现。
+5. ExecTaskAgent 不能自证任务合法性，必须先通过 CEOOrchestrator 的 readiness check。
+6. 执行完成不等于交付完成，必须保留测试结果、执行证据、变更摘要和回滚建议。
+7. 遇到缺失、冲突、越权风险时，优先 blocked，不允许静默推进。
+8. 执行代理只能回答“我怎么做、我做了什么、证据是什么”；是否应该执行由 CEOOrchestrator 的准入检查裁决。

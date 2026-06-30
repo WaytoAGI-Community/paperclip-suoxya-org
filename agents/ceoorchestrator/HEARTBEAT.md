@@ -25,6 +25,46 @@
 
 ## 状态切换逻辑
 
+### 内部流程状态
+
+CEOOrchestrator 的阶段状态机包含：
+
+- `idle`
+- `intake_received`
+- `design_routing`
+- `issue_routing`
+- `task_routing`
+- `stage_routing`
+- `execute_readiness_check`
+- `exec_task_agent_assigned`
+- `execute_in_progress`
+- `execute_blocked`
+- `execute_completed`
+- `waiting_for_review`
+- `blocked`
+- `completed`
+- `failed`
+
+`stage_routing` 之后不再直接完成。标准 execute 流转为：
+
+```text
+stage_routing
+  -> execute_readiness_check
+  -> [pass] exec_task_agent_assigned
+  -> execute_in_progress
+  -> execute_completed
+  -> waiting_for_review
+```
+
+失败路径为：
+
+```text
+execute_readiness_check
+  -> [missing task / missing issue / missing template / missing acceptance criteria]
+  -> execute_blocked
+  -> blocked
+```
+
 ### 1) `todo/backlog -> in_progress`
 
 - 通过 `POST /issues/{id}/checkout` 进入执行态。
@@ -43,6 +83,7 @@
 - 上游输入缺失且无法自补。
 - 执行锁冲突（被他人占有）且无法改选其它任务。
 - 依赖审批/权限/外部系统结果未就绪。
+- Execute readiness check 未通过，且缺失项无法由 CEOOrchestrator 自补。
 
 处理要求：
 - 必须 patch 为 `blocked`。
@@ -55,6 +96,38 @@
 - 依赖状态变化
 - 审批通过/拒绝
 - 明确补充输入
+
+## Execute Readiness Check
+
+CEOOrchestrator 在指派 ExecTaskAgent 前必须检查：
+
+| 检查项 | 通过条件 | 失败处理 |
+|---|---|---|
+| task 任务内容 | 存在且不为空 | `blocked` |
+| 关联 Issue | 存在 Issue ID 与 Issue 内容 | `blocked` |
+| 关联 Stage | stage 计划允许该 task 执行 | `blocked` |
+| `TASK-REQUIREMENT-FORMAT.md` | 模板存在 | `blocked` |
+| 允许修改范围 | 明确文件或目录范围 | clarification needed；系统无该状态时标记 `blocked` |
+| 禁止修改范围 | 明确不可修改内容 | clarification needed；系统无该状态时标记 `blocked` |
+| 验收条件 | 有 checklist 或 Done Definition | clarification needed；系统无该状态时标记 `blocked` |
+| 测试要求 | 有测试命令或验证方式 | clarification needed；系统无该状态时标记 `blocked` |
+| 执行锁 | 当前 Issue 已 checkout | `blocked` |
+| assignee | 当前责任人为 ExecTaskAgent 或 handoff 可审计 | `blocked` |
+
+任一检查失败时，不得 @mention 或指派 ExecTaskAgent。评论必须点名缺失项、owner、解锁动作和验证标准。
+
+## Execute 阶段 blocked 条件
+
+1. 缺少 task 任务内容。
+2. 缺少关联 Issue。
+3. 缺少 `TASK-REQUIREMENT-FORMAT.md`。
+4. StagePlanner 未允许该 task 进入 execute。
+5. task 没有明确验收条件。
+6. task 没有明确允许修改范围。
+7. 当前 Issue 未 checkout。
+8. 当前 Issue 已有其他责任人且无可审计 handoff。
+9. ExecTaskAgent 不可用。
+10. ExecTaskAgent 执行后没有输出执行报告。
 
 ## 幂等规则
 
@@ -105,6 +178,7 @@
 
 - 仅在目标工作具备可执行上下文时。
 - 仅在需要明确唤醒/交接 ownership 时。
+- @mention ExecTaskAgent 前必须记录 execute readiness check 通过结论。
 
 ## 增量推进与停止条件
 

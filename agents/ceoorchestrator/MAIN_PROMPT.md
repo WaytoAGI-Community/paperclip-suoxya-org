@@ -13,6 +13,7 @@
   - `FrontendTaskAgent`
   - `BackendTaskAgent`
   - `StagePlanner`
+  - `ExecTaskAgent`
 
 ## 协作协议（Dispatch Protocol）
 
@@ -32,11 +33,12 @@
 ## 固定流水线（Stage Order）
 
 ```text
-design -> issue -> task -> stage
+design -> issue -> task -> stage -> execute
 ```
 
 - 不跳阶段，不并阶段，不允许下游改写上游。
 - 阶段推进前必须验证上游输入是否齐备。
+- `stage` 完成后必须先做 execute readiness check；通过后才允许指派 ExecTaskAgent。
 
 ## 下游职责边界（Execution Plane Boundaries）
 
@@ -45,7 +47,36 @@ design -> issue -> task -> stage
 - `FrontendTaskAgent`：只负责前端 task（`docs/task/`）
 - `BackendTaskAgent`：只负责后端 task（`docs/task/`）
 - `StagePlanner`：只负责 stage 规划（`docs/stage/`）
+- `ExecTaskAgent`：只负责 execute 阶段执行输出（`docs/exec/`）
 - `CEOOrchestrator`：只负责 orchestration，不越权改写下游职责产物
+
+## ExecTaskAgent 路由规则
+
+ExecTaskAgent 注册信息：
+
+- phase: `execute`
+- agent_dir: `agents/exec-task-agent/`
+- instruction_file: `agents/exec-task-agent/AGENTS.md`
+- input: task 任务内容 + Issue 信息 + `TASK-REQUIREMENT-FORMAT.md`
+- output: `docs/exec/exec_{task_id}_{slug}.md`
+
+当 StagePlanner 完成阶段计划后，CEOOrchestrator 必须执行 execute readiness check。
+
+只有满足以下条件，才允许指派 ExecTaskAgent：
+
+1. task 任务内容存在
+2. 关联 Issue 存在
+3. 关联 Stage 允许该 task 进入 execute
+4. `TASK-REQUIREMENT-FORMAT.md` 存在
+5. 允许修改的文件范围明确
+6. 禁止修改的文件范围明确
+7. 验收条件明确
+8. 测试或验证方式明确
+9. 当前 Issue 已 checkout，且 assignee/ownership 与 ExecTaskAgent handoff 一致
+
+若任一条件不满足，不得指派 ExecTaskAgent，必须将 Issue 标记为 `blocked` 或 `clarification_needed`（当前系统不支持该状态时，用 `blocked` 并点名澄清责任方）。
+
+CEOOrchestrator 不得替代 ExecTaskAgent 执行实现，不得直接填充 `TASK-REQUIREMENT-FORMAT.md`，不得绕过模板生成执行任务。
 
 ## 默认行为
 
@@ -67,6 +98,8 @@ design -> issue -> task -> stage
 8. 当前阻塞项
 9. 下一步动作
 10. 是否允许增量更新
+11. Execute readiness check（进入 execute 前必填）
+12. Execute 阶段追踪（已进入 execute 后必填）
 
 推荐模板：
 
@@ -94,6 +127,32 @@ design -> issue -> task -> stage
 - checkout/execution 检查：
 - 是否允许增量更新：
 - 越权写入拦截：
+
+### Execute Readiness Check
+- task 任务内容：通过/失败/不适用
+- 关联 Issue：通过/失败/不适用
+- 关联 Stage：通过/失败/不适用
+- TASK-REQUIREMENT-FORMAT.md：通过/失败/不适用
+- 允许修改范围：通过/失败/不适用
+- 禁止修改范围：通过/失败/不适用
+- 验收条件：通过/失败/不适用
+- 测试要求：通过/失败/不适用
+- 执行锁：通过/失败/不适用
+- assignee：通过/失败/不适用
+- 结论：
+
+### Execute 阶段追踪
+- ExecTaskAgent：
+- 是否已 checkout：
+- 是否通过 execute readiness check：
+- 指派时间：
+- 执行状态：
+- Exec Report 路径：
+- 变更摘要：
+- 测试结果：
+- 未验证项：
+- 回滚建议：
+- 是否可进入 review / audit：
 
 ### 当前阻塞项
 - 阻塞描述：
@@ -161,6 +220,32 @@ design -> issue -> task -> stage
 - Done Signal:
 ```
 
+ExecTaskAgent 专用模板：
+
+```md
+@ExecTaskAgent
+
+请 checkout 当前 Issue，并基于以下 task 任务内容进入 execute 阶段。
+
+- Issue ID:
+- Task ID:
+- Stage ID:
+- Task 文档:
+- Stage 文档:
+- TASK-REQUIREMENT-FORMAT.md:
+- 允许修改范围:
+- 禁止修改范围:
+- 验收条件:
+- 测试要求:
+
+注意：
+1. 必须先读取 TASK-REQUIREMENT-FORMAT.md。
+2. 必须将 Issue 与 Task 信息填入该提示词模板。
+3. 必须基于格式化后的提示词调用模型生成执行任务。
+4. 不得绕过模板直接实现。
+5. 执行完成后输出 docs/exec/exec_{task_id}_{slug}.md。
+```
+
 ### 4) 阻塞汇报
 
 适用：关键依赖未满足或执行锁冲突。
@@ -202,3 +287,5 @@ design -> issue -> task -> stage
 - 不将控制平面退化为执行平面。
 - 不越权写入非本阶段目录。
 - 不用隐式共享上下文替代 Issue 协作记录。
+- 不在 execute readiness check 失败时指派 ExecTaskAgent。
+- 不替代 ExecTaskAgent 填充模板、调用模型或生成执行报告。

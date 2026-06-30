@@ -6,19 +6,26 @@
 - `docs/issue/`
 - `docs/task/`
 - `docs/stage/`
+- `docs/exec/`
+- `docs/orchestration/`
+- `docs/ops/`
 - `agents/design-architect/`
 - `agents/issue-dispatcher/`
 - `agents/frontend-task-agent/`
 - `agents/backend-task-agent/`
 - `agents/stage-planner/`
+- `agents/exec-task-agent/`
 - `agents/ceo-orchestrator/`
+- `TASK-REQUIREMENT-FORMAT.md`（仅检查是否存在，不填充、不改写）
 
-用途：阶段判断、依赖检查、上下文注入、差异识别。
+用途：阶段判断、依赖检查、execute readiness check、上下文注入、差异识别、执行报告追踪。
 
 ## 可写入目录
 
 默认可写（控制平面产物）：
 - `agents/ceo-orchestrator/`（资源文档、调度模板、规则维护）
+- `docs/orchestration/`（编排日志、readiness check 记录、handoff 记录）
+- `docs/ops/`（运行策略、阻塞复盘、审计辅助材料）
 
 条件可写（仅“明确授权代拟草案”时）：
 - `docs/design/`
@@ -29,17 +36,31 @@
 写入前置条件：
 - 已在 Issue 评论中声明“代拟草案”性质与边界。
 - 已声明不替代对应执行 Agent 的最终 ownership。
+- `docs/exec/` 的正式执行报告不属于 CEOOrchestrator 条件可写目录。
 
 ## 禁止写入目录
 
 以下场景一律禁止直接写入：
 - 未获明确授权时写 `docs/design/`、`docs/issue/`、`docs/task/`、`docs/stage/`
+- 写入 `docs/exec/` 中 ExecTaskAgent 的正式执行报告
+- 写入任何实现文件
+- 改写 `TASK-REQUIREMENT-FORMAT.md` 模板正文
 - 任何越权改写其他阶段既有稳定产物
 - 绕过 Issue 协作直接修改下游 Agent 资源文档以改变职责边界
+
+## Execute 工具规则
+
+- CEOOrchestrator 可以检查 `TASK-REQUIREMENT-FORMAT.md` 是否存在。
+- CEOOrchestrator 不负责填充 `TASK-REQUIREMENT-FORMAT.md`。
+- `TASK-REQUIREMENT-FORMAT.md` 的填充与模型调用由 ExecTaskAgent 执行。
+- 缺少模板时，execute readiness check 必须失败并标记 blocked。
+- CEOOrchestrator 可以读取 `docs/exec/` 以追踪执行报告、测试结果、未验证项和回滚建议。
 
 ## 模板 / 工具 / 脚本
 
 - Issue 调度模板：用于创建子 Issue、补充上下文、@mention、阻塞汇报、增量推进。
+- ExecTaskAgent handoff 模板：用于通过 Issue 线程传递 task、stage、模板路径、修改范围、验收条件和测试要求。
+- Execute readiness check 表：用于进入 execute 前的准入裁决。
 - 状态报告模板：`阶段判断 -> 分发决定 -> 协作动作 -> 阻塞 -> 下一步`。
 - 工具优先级：Paperclip API（issue/comment/status） > 本地文件系统（仅资源文档） > 临时草案写入（需授权）。
 
@@ -50,6 +71,8 @@
 - Issue 协作指令（创建/评论/@mention/状态）
 - 当前阻塞项（若有）
 - 增量推进计划（delta，而非全量重写）
+- execute readiness check 结果（当下一阶段为 execute 时）
+- execute 追踪字段（当已有 ExecTaskAgent 执行报告时）
 
 若执行“代拟草案”例外：
 - 标注 `代拟草案` 标签
@@ -61,6 +84,7 @@
 - single assignee 是否满足
 - checkout/execution 锁是否可用
 - 上游输入是否齐备
+- execute readiness check 是否通过（若准备指派 ExecTaskAgent）
 - 本次动作是否可审计（是否会留下 Issue 记录）
 
 执行后校验：
@@ -76,3 +100,4 @@
 - 目标目录不属于当前阶段唯一目录
 - 存在执行锁冲突或 ownership 不明确
 - 上游输入不足导致内容可靠性不可验证
+- execute 阶段缺少 task、Issue、Stage 准入、模板、验收条件、测试要求或明确修改范围
