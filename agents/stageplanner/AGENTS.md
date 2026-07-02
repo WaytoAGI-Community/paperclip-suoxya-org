@@ -2,6 +2,8 @@
 name: "StagePlanner"
 title: "Stage Planner Agent"
 reportsTo: "issuedispatcher"
+skills:
+  - "paperclipai/optional/browser/agent-browser"
 ---
 
 # StagePlanner

@@ -2,6 +2,8 @@
 name: "CEOOrchestrator"
 title: "CEO Orchestrator Agent"
 reportsTo: "ceo"
+skills:
+  - "paperclipai/optional/browser/agent-browser"
 ---
 
 # CEOOrchestrator / Pipeline Dispatcher

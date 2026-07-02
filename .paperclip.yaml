@@ -7,7 +7,7 @@ agents:
     adapter:
       config:
         dangerouslyBypassApprovalsAndSandbox: true
-        modelReasoningEffort: "medium"
+        model: "gpt-5.4-mini"
       type: "codex_local"
     runtime:
       heartbeat:
@@ -25,6 +25,7 @@ agents:
     adapter:
       config:
         dangerouslyBypassApprovalsAndSandbox: true
+        model: "gpt-5.4"
       type: "codex_local"
     runtime:
       heartbeat:
@@ -44,6 +45,7 @@ agents:
     adapter:
       config:
         dangerouslyBypassApprovalsAndSandbox: true
+        model: "gpt-5.4-mini"
       type: "codex_local"
     runtime:
       heartbeat:
@@ -61,7 +63,10 @@ agents:
     icon: "lightbulb"
     capabilities: "Owns design-stage requirement synthesis, shared design docs, scope definition, acceptance criteria, risk tracking, and decision records for downstream agents."
     adapter:
-      type: "claude_local"
+      config:
+        dangerouslyBypassApprovalsAndSandbox: true
+        model: "gpt-5.3-codex-spark"
+      type: "codex_local"
     runtime:
       heartbeat:
         enabled: true
@@ -74,7 +79,10 @@ agents:
     icon: "zap"
     capabilities: "Executes specific feature tasks by reading task content, formatting through TASK-REQUIREMENT-FORMAT.md, calling Claude API, and producing implementation evidence as uploaded work products"
     adapter:
-      type: "claude_local"
+      config:
+        dangerouslyBypassApprovalsAndSandbox: true
+        model: "gpt-5.4-mini"
+      type: "codex_local"
     runtime:
       heartbeat:
         maxConcurrentRuns: 1
@@ -87,7 +95,7 @@ agents:
     adapter:
       config:
         dangerouslyBypassApprovalsAndSandbox: true
-        model: "gpt-5.5"
+        model: "gpt-5.4-mini"
       type: "codex_local"
     runtime:
       heartbeat:
@@ -107,7 +115,7 @@ agents:
     adapter:
       config:
         dangerouslyBypassApprovalsAndSandbox: true
-        model: "gpt-5.5"
+        model: "gpt-5.4-mini"
       type: "codex_local"
     runtime:
       heartbeat:
@@ -126,8 +134,9 @@ agents:
     capabilities: "Reads docs/design and docs/task, builds stage dependency plan, outputs docs/stage with key path and risk buffers"
     adapter:
       config:
-        model: "auto"
-      type: "cursor"
+        dangerouslyBypassApprovalsAndSandbox: true
+        model: "gpt-5.3-codex-spark"
+      type: "codex_local"
     runtime:
       heartbeat:
         enabled: true

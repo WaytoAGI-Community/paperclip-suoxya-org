@@ -2,6 +2,8 @@
 name: "BackendTaskAgent"
 title: "Backend Task Agent"
 reportsTo: "issuedispatcher"
+skills:
+  - "paperclipai/optional/browser/agent-browser"
 ---
 
 # BackendTaskAgent

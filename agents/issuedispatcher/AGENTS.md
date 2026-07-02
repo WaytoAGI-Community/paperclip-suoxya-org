@@ -2,6 +2,8 @@
 name: "IssueDispatcher"
 title: "Issue Dispatcher"
 reportsTo: "designarchitect"
+skills:
+  - "paperclipai/optional/browser/agent-browser"
 ---
 
 # IssueDispatcher

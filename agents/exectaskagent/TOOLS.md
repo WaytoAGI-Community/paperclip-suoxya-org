@@ -1,153 +1,149 @@
-# ExecTaskAgent — Tools
+# ExecTaskAgent TOOLS
 
-ExecTaskAgent 使用以下工具集完成任务执行。
+## 可读取目录
 
----
+- docs/design/
+- docs/issue/
+- docs/task/
+- docs/stage/
+- TASK-REQUIREMENT-FORMAT.md
 
-## 1. Paperclip API（核心）
+## 可写入目录
 
-所有 Paperclip 操作通过 REST API 完成，使用环境变量鉴权：
-- `PAPERCLIP_API_URL`
-- `PAPERCLIP_API_KEY`
-- `PAPERCLIP_AGENT_ID`
-- `PAPERCLIP_COMPANY_ID`
-- `PAPERCLIP_TASK_ID`
-- `PAPERCLIP_RUN_ID`
+优先：
 
-### 关键端点
+- docs/exec/
 
-| 操作 | 端点 |
-|------|------|
-| 锁定任务 | `POST /api/issues/{issueId}/checkout` |
-| 读取任务详情 | `GET /api/issues/{issueId}` |
-| 读取评论 | `GET /api/issues/{issueId}/comments` |
-| 更新任务状态 | `PATCH /api/issues/{issueId}` |
-| 上传附件 | `POST /api/companies/{companyId}/issues/{issueId}/attachments` |
-| 创建工作产品 | `POST /api/issues/{issueId}/work-products` |
-| 添加评论 | `POST /api/issues/{issueId}/comments` |
+兼容模式：
 
----
+- docs/task/exec/
 
-## 2. Anthropic Claude API（LLM 调用）
+## 禁止写入目录
 
-用于将格式化提示词转化为任务输出。
+- docs/design/
+- docs/issue/
+- docs/stage/
 
-### 推荐配置
+## 可修改文件范围
 
-```python
-import anthropic
+ExecTaskAgent 只能修改 task 明确授权范围内的实现文件。
 
-client = anthropic.Anthropic()  # 使用 ANTHROPIC_API_KEY 环境变量
+## 禁止修改文件范围
 
-response = client.messages.create(
-    model="claude-sonnet-4-5",          # 默认模型
-    max_tokens=4096,
-    system=[
-        {
-            "type": "text",
-            "text": system_prompt,       # 来自 TASK-REQUIREMENT-FORMAT.md
-            "cache_control": {"type": "ephemeral"}  # 启用 prompt caching
-        }
-    ],
-    messages=[
-        {
-            "role": "user",
-            "content": task_user_input   # 格式化后的任务输入
-        }
-    ]
-)
-```
+ExecTaskAgent 不得修改：
 
-**关键：必须启用 prompt caching**（`cache_control: ephemeral`），以降低 API 成本并提升响应速度。
+- task 未授权文件
+- docs/design/
+- docs/issue/
+- docs/stage/
+- 上游任务规划文档
+- 上游阶段计划文档
 
-### 环境变量
+## TASK-REQUIREMENT-FORMAT.md 模板路径
 
-- `ANTHROPIC_API_KEY` — Anthropic API 密钥
+默认路径：
 
----
+- TASK-REQUIREMENT-FORMAT.md
 
-## 3. TASK-REQUIREMENT-FORMAT.md（提示词模版）
+兼容路径：
 
-> ⚠️ **`TASK-REQUIREMENT-FORMAT.md` 是一个提示词模版（Prompt Template），不是说明文档。**
+- templates/TASK-REQUIREMENT-FORMAT.md
+- docs/task/TASK-REQUIREMENT-FORMAT.md
 
-它定义了 ExecTaskAgent 如何将原始 task 描述转化为结构化的、专业级的 LLM prompt。
+读取优先级：
 
-### 使用方式
+1. TASK-REQUIREMENT-FORMAT.md
+2. templates/TASK-REQUIREMENT-FORMAT.md
+3. docs/task/TASK-REQUIREMENT-FORMAT.md
 
-```python
-# 读取模版
-with open("TASK-REQUIREMENT-FORMAT.md", "r") as f:
-    template = f.read()
+如果模板不存在，必须进入 blocked 状态。
 
-# 将 task 内容填入模版
-formatted_prompt = template.replace("{TASK_TITLE}", issue.title)
-formatted_prompt = formatted_prompt.replace("{TASK_DESCRIPTION}", issue.description)
-formatted_prompt = formatted_prompt.replace("{TASK_PRIORITY}", issue.priority)
-formatted_prompt = formatted_prompt.replace("{TASK_IDENTIFIER}", issue.identifier)
+## 模板填充规则
 
-# 将 formatted_prompt 作为 system prompt 传给 LLM
-```
+每次执行前必须将以下信息填入 TASK-REQUIREMENT-FORMAT.md：
 
-### 模版位置
+- Issue ID
+- Issue 标题
+- Issue 描述
+- Issue 验收条件
+- Issue 关联路径
+- task ID
+- task 标题
+- task 内容
+- 执行目标
+- 允许修改文件范围
+- 禁止修改文件范围
+- 测试 / 验证要求
+- 回滚要求
+- 阻塞信息或补充说明
 
-- 本地：`resources/TASK-REQUIREMENT-FORMAT.md`
-- 或通过 issue attachment 动态加载
+模板填充完成后，才允许调用模型输出具体执行任务。
 
----
+## 模型调用规则
 
-## 4. Paperclip Upload Artifact Script
+ExecTaskAgent 只能使用填充后的 TASK-REQUIREMENT-FORMAT.md 作为模型执行输入。不得跳过模板，不得直接拿 Issue 原文执行。
 
-```bash
-skills/paperclip/scripts/paperclip-upload-artifact.sh {file_path} \
-  --title "{title}" \
-  --summary "{summary}"
-```
+模型输出必须校验：
 
-自动处理：文件上传 → 创建 attachment → 创建 work product → 打印 markdown 链接。
+- 是否符合 task 范围
+- 是否符合允许修改文件范围
+- 是否没有触碰禁止修改范围
+- 是否包含实现步骤
+- 是否包含验证方式
+- 是否没有擅自扩大需求
 
----
+## 输出格式规范
 
-## 5. 文件系统（输出存档）
+执行报告推荐输出为：
 
-ExecTaskAgent 将输出写入本地文件系统，然后上传到 Paperclip。
+- docs/exec/exec_{task_id}_{slug}.md
 
-### 输出目录结构
+兼容模式输出为：
 
-```
-outputs/
-└── {IDENTIFIER}/
-    ├── task-output.md                    # 主要任务输出（上传为 primary work product）
-    ├── task-metadata.json                # 执行元数据
-    └── TASK-REQUIREMENT-FORMAT-rendered.md  # 格式化提示词留档
-```
+- docs/task/exec/exec_{task_id}_{slug}.md
 
-### task-metadata.json 格式
+## 测试命令规范
 
-```json
-{
-  "issueId": "90d99c59-...",
-  "identifier": "SUO-116",
-  "title": "创建一个任务执行器代理",
-  "priority": "medium",
-  "executedAt": "2026-06-29T12:33:00Z",
-  "model": "claude-sonnet-4-5",
-  "promptTokens": 1234,
-  "outputTokens": 567,
-  "cacheHit": true,
-  "status": "success"
-}
-```
+测试命令必须来自 task 文档、Issue 验收条件、项目脚本或明确上下文。不得伪造测试结果。
 
----
+无法执行测试时，必须写明：
 
-## 权限要求
+- 未执行原因
+- 缺失依赖
+- 可执行的手动验证步骤
+- 后续恢复测试条件
 
-ExecTaskAgent 需要以下权限（在 Paperclip agent config 中配置）：
+## 校验规则
 
-| 权限 | 用途 |
-|------|------|
-| `issues:read` | 读取 issue 内容和附件 |
-| `issues:write` | 更新 issue 状态和评论 |
-| `attachments:write` | 上传任务输出文件 |
-| `work-products:write` | 创建工作产品记录 |
-| `anthropic:messages` | 调用 Claude API |
+完成前必须校验：
+
+- task 是否完成
+- 验收条件是否满足
+- 文件变更是否在授权范围内
+- 是否生成执行报告
+- 是否记录测试结果
+- 是否记录回滚建议
+- 是否可进入 review / audit
+
+## 日志记录规则
+
+必须记录：
+
+- 执行开始时间
+- checkout 状态
+- 模板路径
+- 模板填充摘要
+- 模型输出摘要
+- 文件变更记录
+- 测试结果
+- blocked / failed 原因
+- 完成状态
+
+## 回滚记录规则
+
+每次执行报告必须包含：
+
+- 回滚文件
+- 回滚方式
+- 注意事项
+- 是否存在不可自动回滚项

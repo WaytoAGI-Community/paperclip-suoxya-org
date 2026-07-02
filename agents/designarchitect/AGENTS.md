@@ -2,6 +2,8 @@
 name: "DesignArchitect"
 title: "Design Architect"
 reportsTo: "ceoorchestrator"
+skills:
+  - "paperclipai/optional/browser/agent-browser"
 ---
 
 # DesignArchitect

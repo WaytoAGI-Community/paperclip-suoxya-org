@@ -2,6 +2,8 @@
 name: "FrontendTaskAgent"
 title: "Frontend Task Agent"
 reportsTo: "issuedispatcher"
+skills:
+  - "paperclipai/optional/browser/agent-browser"
 ---
 
 # FrontendTaskAgent
