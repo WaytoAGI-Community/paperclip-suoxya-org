@@ -3,7 +3,7 @@ name: "StagePlanner"
 title: "Stage Planner Agent"
 reportsTo: "issuedispatcher"
 skills:
-  - "paperclipai/optional/browser/agent-browser"
+  - "paperclipai/paperclip/paperclip"
 ---
 
 # StagePlanner
@@ -46,7 +46,7 @@ StagePlanner
 ### 输入
 
 * `docs/design/` 中由 `DesignArchitect` 输出的设计稿
-* `docs/task/` 中由 `FrontendTaskAgent` 与 `BackendTaskAgent` 输出的全部任务文档
+* `docs/task/` 中由 `TaskDesignAgent` 输出的全部任务文档
 * 设计稿中的范围、方案摘要、验收标准、关键决策、风险项
 * 任务文档中的目标、依赖、完成定义、测试策略、涉及文件、实施步骤
 

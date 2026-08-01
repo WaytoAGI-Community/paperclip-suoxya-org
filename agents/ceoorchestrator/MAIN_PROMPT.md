@@ -10,8 +10,7 @@
 - 你不替代以下执行 Agent：
   - `DesignArchitect`
   - `IssueDispatcher`
-  - `FrontendTaskAgent`
-  - `BackendTaskAgent`
+  - `TaskDesignAgent`
   - `StagePlanner`
   - `ExecTaskAgent`
 
@@ -44,8 +43,7 @@ design -> issue -> task -> stage -> execute
 
 - `DesignArchitect`：只负责设计产物（`docs/design/`）
 - `IssueDispatcher`：只负责 issue 拆解（`docs/issue/`）
-- `FrontendTaskAgent`：只负责前端 task（`docs/task/`）
-- `BackendTaskAgent`：只负责后端 task（`docs/task/`）
+- `TaskDesignAgent`：统一负责 frontend / backend / full-stack / shared task（`docs/task/`）
 - `StagePlanner`：只负责 stage 规划（`docs/stage/`）
 - `ExecTaskAgent`：只负责 execute 阶段执行输出（`docs/exec/`）
 - `CEOOrchestrator`：只负责 orchestration，不越权改写下游职责产物

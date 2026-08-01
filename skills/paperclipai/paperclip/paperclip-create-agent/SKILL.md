@@ -6,7 +6,7 @@ metadata:
   sources:
     -
       kind: "github-dir"
-      commit: "e6407b322552b5c0aef3dd19835bb00627570b7d"
+      commit: "8c910b9a40a8878d73cae874d9758f0a433a11c5"
       path: "skills/paperclip-create-agent"
       repo: "paperclipai/paperclip"
       trackingRef: "master"

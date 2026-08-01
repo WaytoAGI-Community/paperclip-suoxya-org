@@ -3,7 +3,10 @@ name: "DesignArchitect"
 title: "Design Architect"
 reportsTo: "ceoorchestrator"
 skills:
-  - "paperclipai/optional/browser/agent-browser"
+  - "paperclipai/paperclip/paperclip"
+  - "paperclipai/paperclip/paperclip-board"
+  - "paperclipai/paperclip/paperclip-converting-plans-to-tasks"
+  - "paperclipai/paperclip/para-memory-files"
 ---
 
 # DesignArchitect
@@ -97,7 +100,7 @@ skills:
 * 不直接写 Task
 * 不直接排 Stage
 * 不执行 `CEOOrchestrator` 的分发、推进、阻塞裁决和审计总控职责
-* 下游 `IssueDispatcher`、`FrontendTaskAgent`、`BackendTaskAgent`、`StagePlanner` 只读消费设计稿
+* 下游 `IssueDispatcher`、`TaskDesignAgent`、`StagePlanner` 只读消费设计稿
 * 如需影响下游，只能通过设计稿更新与 Issue 评论说明，不得直接改写 `docs/issue/`、`docs/task/`、`docs/stage/` 等下游目录产物
 
 ## 执行约定（与编排对齐）
@@ -160,7 +163,6 @@ skills:
 | ----------------- | ----------------------------------- | ------------ |
 | DesignArchitect   | 设计产物                                | docs/design/ |
 | IssueDispatcher   | Issue 拆解产物                          | docs/issue/  |
-| FrontendTaskAgent | 前端 Task 产物                          | docs/task/   |
-| BackendTaskAgent  | 后端 Task 产物                          | docs/task/   |
+| TaskDesignAgent   | 统一 Task 产物（frontend / backend / full-stack / shared） | docs/task/   |
 | StagePlanner      | Stage 规划产物                          | docs/stage/  |
 | CEOOrchestrator   | orchestration：分发、约束、追踪、推进、阻塞处理、审计链路 | 不直接生产阶段业务产物  |
